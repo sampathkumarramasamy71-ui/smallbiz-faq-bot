@@ -23,7 +23,7 @@ captures customer leads automatically.
 
 ## Quick start
 ```bash
-git clone https://github.com/<your-username>/smallbiz-faq-bot.git
+git clone https://github.com/sampathkumarramasamy71-ui/smallbiz-faq-bot
 cd smallbiz-faq-bot
 python app.py                       # offline mode
 # open http://localhost:8000
