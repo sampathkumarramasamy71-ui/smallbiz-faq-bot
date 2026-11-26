@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunrise Bakery – Chat with us</title>
+<style>
+  :root { --brand:#c2410c; --bg:#fff7ed; --ink:#1f2937; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink);
+         display:flex; justify-content:center; padding:24px; }
+  .card { width:100%; max-width:440px; background:#fff; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.08);
+          display:flex; flex-direction:column; height:85vh; overflow:hidden; }
+  header { background:var(--brand); color:#fff; padding:16px 20px; }
+  header h1 { margin:0; font-size:18px; } header p { margin:4px 0 0; font-size:13px; opacity:.9; }
+  #log { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; }
+  .msg { max-width:85%; padding:10px 14px; border-radius:14px; line-height:1.4; font-size:14px; white-space:pre-wrap; }
+  .bot { background:#f3f4f6; align-self:flex-start; border-bottom-left-radius:4px; }
+  .me  { background:var(--brand); color:#fff; align-self:flex-end; border-bottom-right-radius:4px; }
+  .src { font-size:11px; color:#6b7280; margin-top:4px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; padding:0 16px 8px; }
+  .chips button { border:1px solid #fed7aa; background:#fff; color:var(--brand); border-radius:999px; padding:5px 10px; font-size:12px; cursor:pointer; }
+  form { display:flex; gap:8px; padding:12px; border-top:1px solid #eee; }
+  input { flex:1; padding:10px 12px; border:1px solid #ddd; border-radius:10px; font-size:14px; }
+  form button, .lead button { background:var(--brand); color:#fff; border:0; border-radius:10px; padding:0 16px; cursor:pointer; }
+  .lead { display:none; flex-direction:column; gap:6px; padding:10px 12px; border-top:1px dashed #eee; }
+  .lead.show { display:flex; } .lead button { padding:9px; }
+  a.toggle { font-size:12px; color:var(--brand); padding:0 16px 8px; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="card">
+  <header><h1>Sunrise Bakery assistant</h1><p>Ask about hours, cakes, delivery and more</p></header>
+  <div id="log"></div>
+  <div class="chips">
+    <button>What time do you open on Sunday?</button>
+    <button>Do you deliver?</button>
+    <button>Can I get an eggless cake?</button>
+    <button>What is your refund policy?</button>
+  </div>
+  <a class="toggle" id="toggle">Want us to contact you? Leave your details</a>
+  <div class="lead" id="lead">
+    <input id="ln" placeholder="Your name" maxlength="100">
+    <input id="le" placeholder="Email" type="email" maxlength="200">
+    <input id="lm" placeholder="What do you need? (optional)" maxlength="1000">
+    <button id="lsend" type="button">Send</button>
+  </div>
+  <form id="f"><input id="q" placeholder="Type your question…" autocomplete="off" maxlength="500"><button>Send</button></form>
+</div>
+<script>
+const log = document.getElementById('log');
+function add(text, who, sources) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + who;
+  d.textContent = text;
+  if (sources && sources.length) {
+    const s = document.createElement('div');
+    s.className = 'src';
+    s.textContent = 'Source: ' + sources.join(', ');
+    d.appendChild(s);
+  }
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
+}
+async function ask(q) {
+  add(q, 'me');
+  try {
+    const r = await fetch('/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:q})});
+    const j = await r.json();
+    add(j.answer || j.error, 'bot', j.sources);
+  } catch (e) { add('Sorry, something went wrong. Please try again.', 'bot'); }
+}
+document.getElementById('f').onsubmit = e => {
+  e.preventDefault();
+  const i = document.getElementById('q'); const q = i.value.trim();
+  if (q) { i.value = ''; ask(q); }
+};
+document.querySelectorAll('.chips button').forEach(b => b.onclick = () => ask(b.textContent));
+document.getElementById('toggle').onclick = () => document.getElementById('lead').classList.toggle('show');
+document.getElementById('lsend').onclick = async () => {
+  const body = {name:ln.value.trim(), email:le.value.trim(), message:lm.value.trim()};
+  const r = await fetch('/lead', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const j = await r.json();
+  add(j.ok ? 'Thanks ' + body.name + '! Our team will contact you soon.' : j.error, 'bot');
+  if (j.ok) { ln.value = le.value = lm.value = ''; document.getElementById('lead').classList.remove('show'); }
+};
+add('Hi! I can answer questions about Sunrise Bakery. How can I help?', 'bot');
+</script>
+</body>
+</html>

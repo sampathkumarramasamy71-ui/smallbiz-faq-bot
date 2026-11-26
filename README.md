@@ -36,16 +36,16 @@ python app.py
 ```
 
 ## Use it for a new client
-1. Replace `data/faq.md` with the client's information (one `## Heading` per topic)
+1. Replace `faq.md` with the client's information (one `## Heading` per topic)
 2. Set `BUSINESS_NAME="Client Name"`
-3. Change the colours and text in `static/index.html`
+3. Change the colours and text in `index.html`
 4. Deploy (Render, Railway, a VPS, or any host that runs Python)
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `ANTHROPIC_API_KEY` | – | Turns on Claude answers |
 | `CLAUDE_MODEL` | `claude-haiku-4-5` | Model to use |
-| `KB_PATH` | `data/faq.md` | Knowledge base file |
+| `KB_PATH` | `faq.md` | Knowledge base file |
 | `BUSINESS_NAME` | `Sunrise Bakery` | Name used in the prompt |
 | `PORT` | `8000` | Server port |
 
@@ -61,9 +61,9 @@ python app.py
 app.py          HTTP server, endpoints, lead capture
 rag.py          Knowledge-base loader + TF-IDF retriever
 llm.py          Claude API call, grounding prompt, fallbacks
-data/faq.md     Sample knowledge base (fictional bakery)
-static/         Chat widget
-tests/          pytest tests
+faq.md          Sample knowledge base (fictional bakery)
+index.html      Chat widget
+test_bot.py     pytest tests
 ```
 
 ## Run tests

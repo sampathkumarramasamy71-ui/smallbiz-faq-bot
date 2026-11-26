@@ -2,7 +2,7 @@
 
 Run:  python app.py            -> open http://localhost:8000
 Env:  ANTHROPIC_API_KEY=...    (optional, enables Claude answers)
-      KB_PATH=data/faq.md      (knowledge base file)
+      KB_PATH=faq.md      (knowledge base file)
       BUSINESS_NAME="Sunrise Bakery"
 """
 from __future__ import annotations
@@ -19,7 +19,7 @@ from llm import answer
 from rag import Retriever, load_sections
 
 ROOT = Path(__file__).parent
-KB_PATH = os.environ.get("KB_PATH", str(ROOT / "data" / "faq.md"))
+KB_PATH = os.environ.get("KB_PATH", str(ROOT / "faq.md"))
 BUSINESS = os.environ.get("BUSINESS_NAME", "Sunrise Bakery")
 LEADS_FILE = ROOT / "leads.csv"
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -63,7 +63,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path in ("/", "/index.html"):
-            self._send(200, (ROOT / "static" / "index.html").read_bytes(),
+            self._send(200, (ROOT / "index.html").read_bytes(),
                        "text/html; charset=utf-8")
         elif self.path == "/health":
             self._json(200, {"status": "ok", "sections": len(retriever.sections)})
